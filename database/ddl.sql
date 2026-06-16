@@ -1,7 +1,3 @@
--- Sports Player Management System - Database Schema
--- Simple beginner-level design (9 tables total)
-
--- Drop all tables to start fresh (child tables first)
 DROP TABLE IF EXISTS match_player CASCADE;
 DROP TABLE IF EXISTS match CASCADE;
 DROP TABLE IF EXISTS coach CASCADE;
@@ -12,17 +8,11 @@ DROP TABLE IF EXISTS player_email CASCADE;
 DROP TABLE IF EXISTS player CASCADE;
 DROP TABLE IF EXISTS sports CASCADE;
 
--- =============================================
--- CORE TABLES (original)
--- =============================================
-
--- Sports catalog (Football, Basketball, etc.)
 CREATE TABLE sports (
     sports_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
 );
 
--- Player basic info
 CREATE TABLE player (
     player_id VARCHAR(50) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -30,7 +20,6 @@ CREATE TABLE player (
     phone VARCHAR(20)
 );
 
--- A player can have multiple email addresses
 CREATE TABLE player_email (
     player_id VARCHAR(50),
     email VARCHAR(255),
@@ -38,7 +27,6 @@ CREATE TABLE player_email (
     FOREIGN KEY (player_id) REFERENCES player(player_id) ON DELETE CASCADE
 );
 
--- Which sports each player plays (many-to-many)
 CREATE TABLE player_sports (
     player_id VARCHAR(50),
     sports_id INTEGER,
@@ -47,11 +35,6 @@ CREATE TABLE player_sports (
     FOREIGN KEY (sports_id) REFERENCES sports(sports_id) ON DELETE CASCADE
 );
 
--- =============================================
--- NEW TABLES (teams, coaches, matches)
--- =============================================
-
--- Teams belong to one sport
 CREATE TABLE team (
     team_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -60,7 +43,6 @@ CREATE TABLE team (
     FOREIGN KEY (sports_id) REFERENCES sports(sports_id) ON DELETE CASCADE
 );
 
--- Which players are on which team (many-to-many)
 CREATE TABLE player_team (
     player_id VARCHAR(50),
     team_id INTEGER,
@@ -71,7 +53,6 @@ CREATE TABLE player_team (
     FOREIGN KEY (team_id) REFERENCES team(team_id) ON DELETE CASCADE
 );
 
--- One coach per team (simple one-to-one link)
 CREATE TABLE coach (
     coach_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -81,7 +62,6 @@ CREATE TABLE coach (
     FOREIGN KEY (team_id) REFERENCES team(team_id) ON DELETE SET NULL
 );
 
--- Matches between two teams
 CREATE TABLE match (
     match_id SERIAL PRIMARY KEY,
     home_team_id INTEGER NOT NULL,
@@ -97,7 +77,6 @@ CREATE TABLE match (
     CHECK (home_team_id <> away_team_id)
 );
 
--- Which players played in a match and how many goals they scored
 CREATE TABLE match_player (
     match_id INTEGER,
     player_id VARCHAR(50),
@@ -107,9 +86,6 @@ CREATE TABLE match_player (
     FOREIGN KEY (player_id) REFERENCES player(player_id) ON DELETE CASCADE
 );
 
--- =============================================
--- SAMPLE DATA
--- =============================================
 
 INSERT INTO sports (name) VALUES
     ('Football'),
@@ -136,11 +112,11 @@ INSERT INTO player_email (player_id, email) VALUES
     ('P005', 'ahmed.khan@email.com');
 
 INSERT INTO player_sports (player_id, sports_id) VALUES
-    ('P001', 1),  -- John plays Football
-    ('P002', 1),  -- Maria plays Football
-    ('P003', 2),  -- David plays Basketball
-    ('P004', 2),  -- Sarah plays Basketball
-    ('P005', 1);  -- Ahmed plays Football
+    ('P001', 1),
+    ('P002', 1),
+    ('P003', 2),
+    ('P004', 2),
+    ('P005', 1);
 
 INSERT INTO team (name, sports_id, city) VALUES
     ('City FC', 1, 'New York'),
@@ -171,26 +147,3 @@ INSERT INTO match_player (match_id, player_id, goals_scored) VALUES
     (1, 'P005', 1),
     (2, 'P003', 0),
     (2, 'P004', 0);
-
--- =============================================
--- USEFUL QUERIES (examples for learning)
--- =============================================
-
--- List all players with their sports
--- SELECT p.name, s.name AS sport
--- FROM player p
--- JOIN player_sports ps ON p.player_id = ps.player_id
--- JOIN sports s ON ps.sports_id = s.sports_id;
-
--- List players on each team
--- SELECT t.name AS team, p.name AS player, pt.jersey_number
--- FROM team t
--- JOIN player_team pt ON t.team_id = pt.team_id
--- JOIN player p ON pt.player_id = p.player_id;
-
--- Match results with team names
--- SELECT m.match_date, ht.name AS home_team, m.home_score,
---        at.name AS away_team, m.away_score
--- FROM match m
--- JOIN team ht ON m.home_team_id = ht.team_id
--- JOIN team at ON m.away_team_id = at.team_id;

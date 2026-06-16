@@ -40,7 +40,7 @@ A simple full-stack app to manage players, teams, sports, coaches, and matches.
 
 | File | Purpose |
 |------|---------|
-| `backend/.env` | DB user, password, host, port, database name |
+| `backend/.env` | **`DATABASE_URL`** for NeonDB, or `DB_*` vars for local PostgreSQL |
 | `frontend/.env` | API URL, admin username & password |
 
 API docs: **http://localhost:8000/docs**

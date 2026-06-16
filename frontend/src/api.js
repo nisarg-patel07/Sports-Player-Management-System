@@ -1,4 +1,8 @@
-const BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+let BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+if (BASE && !BASE.endsWith("/api") && !BASE.endsWith("/api/")) {
+  BASE = BASE.replace(/\/$/, "") + "/api";
+}
+
 
 async function request(path, options = {}) {
   let res;
