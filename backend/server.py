@@ -444,7 +444,7 @@ def get_player(player_id: str):
         return player
 
 @app.post("/api/players", response_model=PlayerDetail, status_code=201)
-def create_player(data: PlayerCreate, current_user: dict = admin_or_coach):
+def create_player(data: PlayerCreate):
     try:
         with get_db() as conn:
             cur = conn.cursor()
