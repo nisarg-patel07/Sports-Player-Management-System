@@ -24,6 +24,7 @@ class PlayerCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     age: int = Field(..., gt=0)
     phone: Optional[str] = Field(None, max_length=20)
+    image_url: Optional[str] = Field(None, max_length=500)
     emails: list[str] = []
     sport_ids: list[int] = []
 
@@ -32,6 +33,7 @@ class PlayerUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     age: Optional[int] = Field(None, gt=0)
     phone: Optional[str] = Field(None, max_length=20)
+    image_url: Optional[str] = Field(None, max_length=500)
 
 
 class PlayerOut(BaseModel):
@@ -39,12 +41,28 @@ class PlayerOut(BaseModel):
     name: str
     age: int
     phone: Optional[str] = None
+    image_url: Optional[str] = None
+
+
+# Player stats schema declared here to avoid circular dependencies
+class PlayerStatsOut(BaseModel):
+    player_id: str
+    matches_played: int
+    goals: int
+    assists: int
+    runs: int
+    wickets: int
+    strike_rate: float
+    average: float
+    yellow_cards: int
+    red_cards: int
 
 
 class PlayerDetail(PlayerOut):
     emails: list[str] = []
     sports: list[SportOut] = []
     teams: list["TeamBrief"] = []
+    stats: Optional[PlayerStatsOut] = None
 
 
 class EmailCreate(BaseModel):
@@ -121,6 +139,7 @@ class MatchCreate(BaseModel):
     home_score: int = Field(0, ge=0)
     away_score: int = Field(0, ge=0)
     venue: Optional[str] = Field(None, max_length=150)
+    mvp_id: Optional[str] = None
 
 
 class MatchUpdate(BaseModel):
@@ -131,6 +150,7 @@ class MatchUpdate(BaseModel):
     home_score: Optional[int] = Field(None, ge=0)
     away_score: Optional[int] = Field(None, ge=0)
     venue: Optional[str] = Field(None, max_length=150)
+    mvp_id: Optional[str] = None
 
 
 class MatchOut(BaseModel):
@@ -145,6 +165,12 @@ class MatchOut(BaseModel):
     home_team_name: Optional[str] = None
     away_team_name: Optional[str] = None
     sport_name: Optional[str] = None
+    mvp_id: Optional[str] = None
+    mvp_name: Optional[str] = None
+    winner_id: Optional[int] = None
+    winner_name: Optional[str] = None
+    loser_id: Optional[int] = None
+    loser_name: Optional[str] = None
 
 
 class MatchPlayerCreate(BaseModel):
@@ -161,3 +187,63 @@ class MatchPlayerOut(BaseModel):
     player_id: str
     player_name: Optional[str] = None
     goals_scored: int
+
+
+# ----- Authentication & Users -----
+class UserRegister(BaseModel):
+    username: str = Field(..., min_length=3, max_length=100)
+    password: str = Field(..., min_length=6)
+    role: str = Field(..., pattern="^(Admin|Coach|Player|Viewer)$")
+    # Optional player fields for inline registration
+    player_id: Optional[str] = Field(None, max_length=50)
+    name: Optional[str] = Field(None, max_length=100)
+    age: Optional[int] = Field(None, gt=0)
+    phone: Optional[str] = Field(None, max_length=20)
+    email: Optional[str] = Field(None, max_length=255)
+    sports_id: Optional[int] = None
+
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    role: str
+    username: str
+    player_id: Optional[str] = None
+
+
+class UserOut(BaseModel):
+    id: int
+    username: str
+    role: str
+    player_id: Optional[str] = None
+
+
+# ----- Player Stats -----
+class PlayerStatsCreate(BaseModel):
+    matches_played: int = Field(0, ge=0)
+    goals: int = Field(0, ge=0)
+    assists: int = Field(0, ge=0)
+    runs: int = Field(0, ge=0)
+    wickets: int = Field(0, ge=0)
+    strike_rate: float = Field(0.0, ge=0)
+    average: float = Field(0.0, ge=0)
+    yellow_cards: int = Field(0, ge=0)
+    red_cards: int = Field(0, ge=0)
+
+
+class PlayerStatsUpdate(BaseModel):
+    matches_played: Optional[int] = Field(None, ge=0)
+    goals: Optional[int] = Field(None, ge=0)
+    assists: Optional[int] = Field(None, ge=0)
+    runs: Optional[int] = Field(None, ge=0)
+    wickets: Optional[int] = Field(None, ge=0)
+    strike_rate: Optional[float] = Field(None, ge=0)
+    average: Optional[float] = Field(None, ge=0)
+    yellow_cards: Optional[int] = Field(None, ge=0)
+    red_cards: Optional[int] = Field(None, ge=0)

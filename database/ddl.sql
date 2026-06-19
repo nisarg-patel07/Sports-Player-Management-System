@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS player_stats CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS match_player CASCADE;
 DROP TABLE IF EXISTS match CASCADE;
 DROP TABLE IF EXISTS coach CASCADE;
@@ -17,7 +19,8 @@ CREATE TABLE player (
     player_id VARCHAR(50) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     age INTEGER NOT NULL CHECK (age > 0),
-    phone VARCHAR(20)
+    phone VARCHAR(20),
+    image_url VARCHAR(500)
 );
 
 CREATE TABLE player_email (
@@ -71,9 +74,11 @@ CREATE TABLE match (
     home_score INTEGER DEFAULT 0 CHECK (home_score >= 0),
     away_score INTEGER DEFAULT 0 CHECK (away_score >= 0),
     venue VARCHAR(150),
+    mvp_id VARCHAR(50),
     FOREIGN KEY (home_team_id) REFERENCES team(team_id) ON DELETE CASCADE,
     FOREIGN KEY (away_team_id) REFERENCES team(team_id) ON DELETE CASCADE,
     FOREIGN KEY (sports_id) REFERENCES sports(sports_id) ON DELETE CASCADE,
+    FOREIGN KEY (mvp_id) REFERENCES player(player_id) ON DELETE SET NULL,
     CHECK (home_team_id <> away_team_id)
 );
 
@@ -83,6 +88,29 @@ CREATE TABLE match_player (
     goals_scored INTEGER DEFAULT 0 CHECK (goals_scored >= 0),
     PRIMARY KEY (match_id, player_id),
     FOREIGN KEY (match_id) REFERENCES match(match_id) ON DELETE CASCADE,
+    FOREIGN KEY (player_id) REFERENCES player(player_id) ON DELETE CASCADE
+);
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('Admin', 'Coach', 'Player', 'Viewer')),
+    player_id VARCHAR(50) UNIQUE,
+    FOREIGN KEY (player_id) REFERENCES player(player_id) ON DELETE SET NULL
+);
+
+CREATE TABLE player_stats (
+    player_id VARCHAR(50) PRIMARY KEY,
+    matches_played INTEGER DEFAULT 0 CHECK (matches_played >= 0),
+    goals INTEGER DEFAULT 0 CHECK (goals >= 0),
+    assists INTEGER DEFAULT 0 CHECK (assists >= 0),
+    runs INTEGER DEFAULT 0 CHECK (runs >= 0),
+    wickets INTEGER DEFAULT 0 CHECK (wickets >= 0),
+    strike_rate NUMERIC(5, 2) DEFAULT 0.0 CHECK (strike_rate >= 0),
+    average NUMERIC(5, 2) DEFAULT 0.0 CHECK (average >= 0),
+    yellow_cards INTEGER DEFAULT 0 CHECK (yellow_cards >= 0),
+    red_cards INTEGER DEFAULT 0 CHECK (red_cards >= 0),
     FOREIGN KEY (player_id) REFERENCES player(player_id) ON DELETE CASCADE
 );
 
